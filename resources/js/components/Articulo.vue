@@ -2,6 +2,7 @@
     <main class="app-content">
    
     <div class="app-title row">
+        <h4>Listado de Activos</h4>
          <div class="col-md-8">
             <h1><i class="bi bi-collection"></i> Unidad: {{ titulo }}</h1> 
             </div>
@@ -71,11 +72,12 @@
                 <div class="card-body text-primary">
             <div class="tile-body table-responsive">
                 <DataTable :data="Articulos" :columns="columns" class="table table-striped table-bordered display"
-                    :options="{ autowidth:true, dom:'frtip', language:{
+                    :options="{ autowidth:true, dom:'Bfrtip', language:{
                         search:'Buscar', zeroRecords:'No hay registros que Mostrar',
                         info: 'Mostrando del _START_ a _END_ de _TOTAL_ registros',
                         infoFiltered: '(Filtrados de _MAX_ registros.)',
-                        paginate:{first:'Primero', previous:'Anterior', next:'Siguiente', last:'Ultimo'}}
+                        paginate:{first:'Primero', previous:'Anterior', next:'Siguiente', last:'Ultimo'}},
+                        buttons:botones
                         }" 
                         >
                     <thead>
@@ -131,6 +133,21 @@ export default {
             {data:'nomresp'},
             {data:'nomestado'}
             ],
+         botones:[
+            
+            {
+                title: 'Reporte de Activos',
+                extend: 'print',
+                text: '<i class="fa fa-print"></i> Imprimir',
+                className: 'btn btn-dark'
+            },
+            {
+                title: 'Reporte de Activos',
+                extend: 'copy',
+                text: '<i class="fa fa-copy"></i> Copiar',
+                className: 'btn btn-warning'
+            },
+        ],
         arrayUnidad:[],
         idunidad:0,
         idrol:0,

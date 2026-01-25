@@ -2,6 +2,7 @@
     <main class="app-content">
     <div class="app-title row">
          <div class="col-md-8">
+            <h4>Listado de Asignaciones</h4>
             <h1><i class="bi bi-collection"></i> Unidad: {{ titulo }}</h1> 
             </div>
             <div class="col-md-4">

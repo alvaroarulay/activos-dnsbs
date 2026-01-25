@@ -12,7 +12,7 @@
         </div>
         <div class="app-title">
             <h1><i class="fa fa-th-list"></i> Articulos</h1>
-            <button type="submit" @click="nuevoactivo()" class="btn btn-success" v-if="idrol==1"><i class="bi bi-plus-square"></i> Nuevo</button>
+            <button type="submit" @click="nuevoactivo()" class="btn btn-success" v-if="idrol==1"><i class="bi bi-plus-square"></i> Nueva Incorporación</button>
         </div>
         <template v-if="listado==1">
         <div class="form-group row p-3 mb-2 bg-primary text-white">
@@ -401,7 +401,7 @@
             listarArticulo (page,buscar,criterio){
                 let me=this;
                 
-                var url= '/actuales?page=' + page + '&buscar='+ buscar + '&criterio='+ criterio + '&unidad=' + me.idunidad;
+                var url= '/actuales?page=' + page + '&buscar='+ buscar.toUpperCase() + '&criterio='+ criterio + '&unidad=' + me.idunidad;
                 axios.get(url).then( (response) => {
                     var respuesta= response.data;
                     me.arrayArticulo = respuesta.actuales.data;

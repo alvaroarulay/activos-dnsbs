@@ -1,9 +1,9 @@
 <template>
     <main class="app-content">
         <div class="app-title row">
+            <h4><i class="fa fa-th-list"></i>Transferencias</h4>
                 <div class="col-md-8">
                     <h3><i class="bi bi-collection"></i> Unidad: {{ titulo }}</h3> 
-                     <h5><i class="fa fa-th-list"></i> Asignación y/o Transferencia</h5>
                 </div>
                 <div class="col-md-2">
                     <select class="form-select" @change="onChangeUnidad($event)" v-model="idunidad" v-if="idrol==1">

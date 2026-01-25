@@ -1,78 +1,115 @@
 <template>
   <main class="app-content">
+    
     <div class="app-title row">
+        <h4>Inventario Rápido</h4>
               <div class="col-md-8">
-                  <h1><i class="bi bi-collection"></i> Unidad: {{ titulo }}</h1> 
+                  <h5><i class="bi bi-collection"></i> Unidad: {{ titulo }}</h5> 
               </div>
               <div class="col-md-4">
                   <select class="form-select" @change="onChangeUnidad($event)" v-model="idunidad" v-if="idrol==1">
-                      <option v-for="unidad in arrayUnidad" :value="unidad.unidad" v-text="unidad.descrip"></option>
+                    <option :value=0>--Seleccione--</option>
+                    <option v-for="unidad in arrayUnidad" :value="unidad.unidad" v-text="unidad.descrip"></option>
                   </select>
               </div>  
       </div>
-    <div class="row">
-      <div class="col-md-4 col-12">
-        <div class="mb-3 card shadow-lg border-0 rounded-lg border-info">
-            <div class="card-header bg-info">
-            <i class="bi bi-person"></i><b> Responsable</b></div>
-            <div class="card-body">
-              <div class="row">
-                <div class="mb-3 col-md-6">
-                    <div class="mb-3 input-group" >
-                        <div class="input-group-prepend">
-                            <span class="input-group-text">
-                              <i class="bi bi-person-vcard-fill"></i>
-                            </span>
+     <div class="card border-primary mb-3">
+            <div class="card-header text-bg-primary mb-3">Busqueda</div>
+                <div class="card-body text-primary">
+                    <div class="row">
+                        <div class="col-md-6">
+                               <label for="" class="form-label">Responsable</label>   
+                                <v-select 
+                                        :options="arrayResponsable" 
+                                        v-model="responsableSeleccionado" 
+                                        label="nomresp"
+                                        :disabled="btnnew==1 || btnnew==2"
+                                        @update:modelValue="buscarResponsable(responsableSeleccionado.id)"
+                                        >
+                                </v-select>
+                            <div class="mb-3 has-success">
+                                <label class="form-form-label">Nombre y Apellidos</label>
+                                <input class="form-control" id="inputValid" type="text":disabled="btnnew==0" v-model="nomresp">
+                                <div class="form-control-feedback text-secondary">{{ carresp }}</div>
+                            </div>
+                            <div class="mb-3 has-success">
+                                <label class="form-form-label">Cargo</label>
+                                <input type="text" class="form-control input-sm" :disabled="btnnew==0" v-model="cargo">
+                                <div class="form-control-feedback text-secondary">{{ carcargo }}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 col-lg-6 col-12">
+                                    <label for="" class="form-label">Carnet de Identidad</label>
+                                    <div class="input-group mb-3 ">
+                                        <input type="text" class="form-control input-sm" :disabled="btnnew==0" v-model="ci">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-6 col-12">
+                                     <label for="" class="form-label">Expedido en: </label>
+                                    <div class="input-group mb-3 ">
+                                        <select name="" id="" class="form-select" v-model="idciudad" :disabled="btnnew==0">
+                                            <option :value=0>--Seleccione--</option>
+                                            <option :value=1>CHUQUISACA</option>
+                                            <option :value=2>LA PAZ</option>
+                                            <option :value=3>COCHABAMBA</option>
+                                            <option :value=4>ORURO</option>
+                                            <option :value=5>POTOSI</option>
+                                            <option :value=6>TARIJA</option>
+                                            <option :value=7>SANTA CRUZ</option>
+                                            <option :value=8>BENI</option>
+                                            <option :value=9>PANDO</option>
+                                            <option :value=11>QR</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <input type="text" class="form-control"  placeholder="Ingrese un Carnet de Identidad" v-model="ci" @keyup.enter="buscarResponsable()" >
+                        <div class="col-md-6">
+                        <div class="tile">
+                                <br>
+                                <div class="tile-title-w-btn mb-3">
+                                   <label for="" class="form-label title">Oficina</label>
+                                    <div class="btn-group text-end" v-if="btnnew==1">
+                                                <button class="btn btn-primary" href="#" @click="newoficina()" v-if="newofic==0"><i class="bi bi-plus-square fs-5"></i></button>
+                                                <button class="btn btn-success" href="#" @click="saveoficina()" v-if="newofic==1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-floppy" viewBox="0 0 16 16">
+                                                <path d="M11 2H9v3h2z"/>
+                                                <path d="M1.5 0h11.586a1.5 1.5 0 0 1 1.06.44l1.415 1.414A1.5 1.5 0 0 1 16 2.914V14.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5v-13A1.5 1.5 0 0 1 1.5 0M1 1.5v13a.5.5 0 0 0 .5.5H2v-4.5A1.5 1.5 0 0 1 3.5 9h9a1.5 1.5 0 0 1 1.5 1.5V15h.5a.5.5 0 0 0 .5-.5V2.914a.5.5 0 0 0-.146-.353l-1.415-1.415A.5.5 0 0 0 13.086 1H13v4.5A1.5 1.5 0 0 1 11.5 7h-7A1.5 1.5 0 0 1 3 5.5V1H1.5a.5.5 0 0 0-.5.5m3 4a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V1H4zM3 15h10v-4.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5z"/>
+                                                </svg></button>
+                                                <button class="btn btn-warning" href="#" @click="editoficina()" v-if="newofic==0"><i class="bi bi-pencil-square"></i></button>
+                                                <button class="btn btn-success" href="#" @click="updateoficina()" v-if="newofic==2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-floppy" viewBox="0 0 16 16">
+                                                <path d="M11 2H9v3h2z"/>
+                                                <path d="M1.5 0h11.586a1.5 1.5 0 0 1 1.06.44l1.415 1.414A1.5 1.5 0 0 1 16 2.914V14.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5v-13A1.5 1.5 0 0 1 1.5 0M1 1.5v13a.5.5 0 0 0 .5.5H2v-4.5A1.5 1.5 0 0 1 3.5 9h9a1.5 1.5 0 0 1 1.5 1.5V15h.5a.5.5 0 0 0 .5-.5V2.914a.5.5 0 0 0-.146-.353l-1.415-1.415A.5.5 0 0 0 13.086 1H13v4.5A1.5 1.5 0 0 1 11.5 7h-7A1.5 1.5 0 0 1 3 5.5V1H1.5a.5.5 0 0 0-.5.5m3 4a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V1H4zM3 15h10v-4.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5z"/>
+                                                </svg></button>
+                                                <button class="btn btn-danger" href="#" @click="canceloficina()" v-if="newofic==1 || newofic==2"><i class="bi bi-x-circle"></i></button>
+                                        </div> 
+                                </div>
+                            <div class="mb-3 has-success" v-if="btnnew==0 || newofic!=0 || btnnew==2">
+                                <input type="text" class="form-control input-sm" :disabled="newofic==0 && btnnew !=1" v-model="oficina" >
+                                <div class="form-control-feedback text-secondary">{{ carofic }}</div>
+                            </div>
+                            <v-select 
+                                    :options="arrayOficina" 
+                                    v-model="oficinaSeleccionada" 
+                                    label="nomofic"
+                                    @update:modelValue="oficina=oficinaSeleccionada.nomofic"
+                                    v-if="newofic==0 && btnnew==1"
+                                    >
+                            </v-select>
+                             </div>
+                        </div>
                     </div>
-                  </div>
-                  <div class="mb-3 col-md-3 form-group">
-                    <button class="btn btn-secondary form-control btnagregar" type="button" @click="buscarResponsable()"><i class="bi bi-plus-lg" ></i> Agregar</button>
-                  </div>
-                  <div class="mb-3 col-md-3 form-group">
-                    <button class="btn btn-info form-control btnagregar" type="button" @click="abrirModal()"><i class="bi bi-search"></i> Buscar</button>
-                  </div>
-              </div>
-          <div class="mb-3">
-              <table>
-                <tbody>
-                  <tr>
-                    <th scope="row">NOMBRE RESPONSABLE: </th>
-                    <td>{{ nomresp }}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">CARGO: </th>
-                    <td>{{ cargo }}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">OFICINA: </th>
-                    <td>{{ oficina }}</td>
-                  </tr> 
-                </tbody>
-            </table>
-          </div>
-        </div>
-        </div>
-        <div class="alert alert-primary" role="alert">
-            <h4>📝 Registro de Inventario: Guía Rápida</h4>
-
-            <p>
-              Antes de registrar el inventario, asegúrate de elegir un responsable.
-            </p>
-
-            <ul>
-              <li>➕ Presiona el botón <strong>"Agregar"</strong> o pulsa <kbd>Enter</kbd> para buscar por <strong>Carnet de Identidad o Código para los activos</strong>.</li>
-              <li>🔍 Haz clic en el botón <strong>"Buscar"</strong> para ver la lista completa de responsables y activos disponibles.</li>
-            </ul>
-
-            <p>
-              📄 <strong>Finaliza el proceso</strong><br>
-              Al terminar, podrás generar automáticamente el <strong>Acta de Asignación y Devolución de Activos</strong>.
-            </p>
-          </div>
-      </div>
-      <div class="col-md-8 col-12">
+                   
+                </div>
+                <div class="card-footer text-center d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button class="btn btn-primary me-md-2" type="button" @click="nuevoResp" v-if="btnnew==0"><i class="bi bi-plus-square"></i>Nuevo</button>
+                    <button class="btn btn-warning me-md-2" type="button" @click="editarResp" v-if="btnnew==0"><i class="bi bi-pencil-square"></i>Editar</button>
+                    <button class="btn btn-success me-md-2" type="button" v-if="btnnew==1" @click="saveResp"><i class="bi bi-floppy"></i>Guardar</button>
+                    <button class="btn btn-warning me-md-2" type="button" v-if="btnnew==2" @click="updateResp"><i class="bi bi-floppy"></i>Actualizar</button>
+                    <button class="btn btn-danger" type="button" @click="cancelResp" v-if="btnnew!=0"><i class="bi bi-x-square"></i>Cancelar</button>
+                </div>
+        </div> 
+    <div class="row">
+      <div class="col-md-12 col-12">
         <div class="card shadow-lg border-0 rounded-lg border-secondary">
       <div class="card-header bg-secondary text-white"> <i class="bi bi-receipt"></i><b> Activos a Inventariar</b></div>
       <div class="card-body">
@@ -145,82 +182,6 @@
       </div>
     </div>
     
-    <div class="modal fade" tabindex="-1" :class="{'mostrar' : modal}" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
-          <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
-              <div class="modal-content">
-                  <div class="modal-header">
-                      <h4 class="modal-title">Buscar Responsable</h4>
-                      <button type="button" class="close btn btn-sm btn-danger" @click="cerrarModal()" aria-label="Close">
-                          <span>×</span>
-                      </button>
-                  </div>
-                  <div class="modal-body">
-                      <div class="form-group row">
-                          <div class="col-md-6">
-                              <div class="input-group mb-3">
-                                  <select class="form-select col-md-3" v-model="criterio">
-                                  <option value="nomresp">Nombre</option>
-                                  <option value="ci">Carnet</option>
-                                  </select>
-                                  <input type="text" v-model="buscar" @keyup.enter="listarResponsable(1,buscar,criterio)" class="form-control" placeholder="Texto a buscar">
-                                  <button type="submit" @click="listarResponsable(1,buscar,criterio)" class="btn btn-primary"><i class="fa fa-search"></i> Buscar</button>
-                              </div>
-                          </div>
-                      </div>
-                        <div class="table-responsive">
-                          <table class="table table-bordered table-striped table-sm">
-                              <thead>
-                                  <tr>
-                                      <th>Opciones</th>
-                                      <th>Nombre</th>
-                                      <th>Carnet</th>
-                                      <th>Estado</th>
-                                  </tr>
-                              </thead>
-                              <tbody>
-                                  <tr v-for="responsable in arrayResponsableTodos" :key="responsable.id">
-                                      <td>
-                                          <button type="button" @click="agregarDetalleModal(responsable)" class="btn btn-success btn-sm">
-                                          <i class="fa fa-check"></i>
-                                          </button>
-                                      </td>
-                                      <td v-text="responsable.nomresp"></td>
-                                      <td v-text="responsable.ci"></td>
-                                      <td>
-                                      <div v-if="responsable.estado==1">
-                                          <span class="me-1 badge badge-pill bg-success">Activo</span>
-                                      </div>
-                                      <div v-else-if="responsable.estado==3">
-                                          <span class="me-1 badge badge-pill bg-danger">Inactivo</span>
-                                      </div>
-                                      
-                                  </td>
-                                  </tr>                                
-                              </tbody>
-                          </table>
-                          <nav>
-                            <ul class="pagination">
-                                <li class="page-item" v-if="pagination.current_page > 1">
-                                    <a class="page-link" href="#" @click.prevent="cambiarPagina(pagination.current_page - 1,buscar,criterio)">Ant</a>
-                                </li>
-                                <li class="page-item" v-for="page in pagesNumber" :key="page" :class="[page == isActived ? 'active' : '']">
-                                    <a class="page-link" href="#" @click.prevent="cambiarPagina(page,buscar,criterio)" v-text="page"></a>
-                                </li>
-                                <li class="page-item" v-if="pagination.current_page < pagination.last_page">
-                                    <a class="page-link" href="#" @click.prevent="cambiarPagina(pagination.current_page + 1,buscar,criterio)">Sig</a>
-                                </li>
-                            </ul>
-                        </nav>
-                      </div>
-                  </div>
-                  <div class="modal-footer">
-                      <button type="button" class="btn btn-secondary" @click="cerrarModal()">Cerrar</button>
-                  </div>
-              </div>
-              <!-- /.modal-content -->
-          </div>
-          <!-- /.modal-dialog -->
-    </div>
     <div class="modal fade" tabindex="-1" :class="{'mostrar' : modalactivo}" role="dialog" aria-labelledby="myModalLabel" style="overflow-y: scroll;">
           <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
               <div class="modal-content">
@@ -330,8 +291,11 @@ import axios from 'axios';
 export default {
 data() {
   return {
+    btnnew:0,responsableSeleccionado:{id:0,nomresp:'--Seleccione--'},newofic:0,arrayOficina:[],oficinaSeleccionada:{id:0,nomofic:'--Seleccione--'},
+    idciudad:0,
+    idoficina:0,
     arrayUnidad:[],
-    idunidad:'',
+    idunidad:0,
     unidad:'',
     idrol:0,
     titulo:'',
@@ -361,7 +325,7 @@ data() {
     criterio:'nomresp',
     buscar: '', 
     criterio2 : 'descripcion',
-    buscar : '',
+    buscar : '',limresp:35,limofic:65,
     pagination : {
                       'total' : 0,
                       'current_page' : 0,
@@ -372,85 +336,219 @@ data() {
                   },
                   offset : 3,
   }
+  
 },
 computed:{
-              isActived: function(){
-                  return this.pagination.current_page;
-              },
-              //Calcula los elementos de la paginación
-              pagesNumber: function() {
-                  if(!this.pagination.to) {
-                      return [];
-                  }
-                  
-                  var from = this.pagination.current_page - this.offset; 
-                  if(from < 1) {
-                      from = 1;
-                  }
-  
-                  var to = from + (this.offset * 2); 
-                  if(to >= this.pagination.last_page){
-                      to = this.pagination.last_page;
-                  }  
-  
-                  var pagesArray = [];
-                  while(from <= to) {
-                      pagesArray.push(from);
-                      from++;
-                  }
-                  return pagesArray;             
-  
-              }
-          },
+    isActived: function(){
+        return this.pagination.current_page;
+    },
+    //Calcula los elementos de la paginación
+    pagesNumber: function() {
+        if(!this.pagination.to) {
+            return [];
+        }
+        
+        var from = this.pagination.current_page - this.offset; 
+        if(from < 1) {
+            from = 1;
+        }
+
+        var to = from + (this.offset * 2); 
+        if(to >= this.pagination.last_page){
+            to = this.pagination.last_page;
+        }  
+
+        var pagesArray = [];
+        while(from <= to) {
+            pagesArray.push(from);
+            from++;
+        }
+        return pagesArray;             
+
+    },
+     carresp() {
+      const restantes = this.limresp - this.nomresp.length;
+      return ` ${this.nomresp.length} / ${this.limresp} (${restantes} restantes)`;
+    },
+    carcargo() {
+      const restantes = this.limresp - this.cargo.length;
+      return `${this.cargo.length} / ${this.limresp} (${restantes} restantes)`;
+    },
+    carofic() {
+      const restantes = this.limofic - this.oficina.length;
+      return ` ${this.oficina.length} / ${this.limofic} (${restantes} restantes)`;
+    }
+},
 methods: {
   onChangeUnidad(event){
       this.arrayArticulo = [];
       this.idunidad=(event.target.value);
       const res = this.arrayUnidad.find((unidad) => unidad.unidad == this.idunidad);
       this.titulo= res.descrip;
+      this.arrayResponsable =[];
+     this.cancelResp();
   },
-  buscarResponsable(){
-      let me=this;
-      var url= '/responsable/buscarResponsable?filtro=' + me.ci + '&unidad='+ me.idunidad;
-
-      axios.get(url).then((response)=>{
-          me.arrayResponsable = response.data.responsable;
-          if (me.arrayResponsable.estado==1 || data.estado==null) {
-            me.codresp=me.arrayResponsable.codresp;
-            me.codofic=me.arrayResponsable.codofic;
-            me.nomresp=me.arrayResponsable.nomresp;
-            me.cargo=me.arrayResponsable.cargo;
-            me.oficina=me.arrayResponsable.nomofic;
-          }else{
-            Swal.fire('El Responsable no se encuentra activo!!','','error');
-          }
-      })
-      .catch(function (error) {
-          console.log(error);
-          Swal.fire('No se Encontro Responsable','','error')
-      });
-  },
-  listarResponsable(page,buscar,criterio){
-      let me=this;
-      var url= '/responsable/?page=' + page + '&buscar='+ buscar + '&criterio='+ criterio + '&unidad='+ this.idunidad;
-      axios.get(url).then( (response) =>{
-          var respuesta = response.data;
-          me.arrayResponsableTodos = respuesta.responsables.data;
-          me.idrol = respuesta.idrol;
-          me.pagination= respuesta.pagination;
-          me.unidad = respuesta.titulo;
-      })
-      .catch( (error) =>{
-          console.log(error);
-      });
-  },
-  cambiarPagina(page,buscar,criterio){
-      let me = this;
-      //Actualiza la página actual
-      me.pagination.current_page = page;
-      //Envia la petición para visualizar la data de esa página
-      me.listarResponsable(page,buscar,criterio);
-  },
+  async buscarResponsables(unidad,id_resp){
+        let me=this;
+        unidad=unidad?unidad:this.idunidad;
+        var url= '/responsable/buscarresp?unidad='+unidad;
+        try{
+            const response = await axios.get(url);
+            me.arrayResponsable = response.data.responsables;
+            console.log(response);
+            if(id_resp){
+                me.responsableSeleccionado=me.arrayResponsable.find(resp=>resp.id==id_resp);
+            }
+        }
+        catch(e){
+            console.log(e);
+        }
+    },
+    async buscarResponsable(id){
+            let me=this;
+            let respuesta= await me.arrayResponsable.find(responsable => responsable.id == id);
+            me.ci = respuesta.ci;
+            me.codresp = respuesta.codresp;
+            me.codofic = respuesta.codofic;
+            me.nomresp = respuesta.nomresp;
+            me.cargo = respuesta.cargo;
+            me.oficina = respuesta.nomofic;
+            me.idciudad=respuesta.cod_exp;
+            me.idoficina = respuesta.idofic;
+        },
+    nuevoResp(){
+            this.codresp='';
+            this.ci='';
+            this.nomresp='';
+            this.cargo='';
+            this.oficina='';
+            this.codofic='';
+            this.responsableSeleccionado=null;
+            this.btnnew=1;
+            this.idciudad=0;
+            this.arrayActivos=[];
+            this.listarOficinas(this.idunidad);
+        },
+     editarResp(){
+            let me=this;
+            if(this.responsableSeleccionado==null||this.responsableSeleccionado.id==0){
+                Swal.fire('Seleccione un responsable','','warning');
+                return;
+            }
+            me.buscarResponsable(this.responsableSeleccionado.id);
+            me.btnnew=2;
+            me.listarOficinas(this.idunidad,this.idoficina);
+        },
+    cancelResp(){
+            this.arrayActivos=[];
+            this.btnnew=0;
+            this.newofic=0;
+            this.buscarResponsables(this.idunidad);
+            this.responsableSeleccionado={id:0,nomresp:'--Seleccione--'};
+            this.nomresp='';
+            this.cargo='';
+            this.ci='';
+            this.oficina='';
+            this.oficinaSeleccionada={id:0,nomofic:'--Seleccione--'};
+            this.idciudad=0;
+        },
+      async saveResp(){
+            let me=this;
+            if(this.ci.trim()=='' || this.nomresp.trim()=='' || this.cargo.trim()=='' || this.oficinaSeleccionada==null || this.idciudad==0){
+                Swal.fire('Complete los campos','Todos los campos con (*) son requeridos','warning');
+                return;
+            }
+            try {
+                const response = await axios.post('/responsable/registrar', {
+                    ci: me.ci,
+                    nomresp: me.nomresp.toUpperCase(),
+                    cargo: me.cargo.toUpperCase(),
+                    id_ofic: me.oficinaSeleccionada.id,
+                    cod_exp: me.idciudad,
+                    unidad:me.idunidad,
+                });
+                Swal.fire(response.data.message,'','success');
+                console.log(response);
+                me.btnnew=0;
+                me.buscarResponsables(this.idunidad,response.data.idresp);
+                setTimeout(function() {
+                console.log("Esto se ejecuta después de 3 segundos.");
+                // Llama a la siguiente función aquí
+                me.buscarResponsable(response.data.idresp);
+                }, 3000); // 3000 milisegundos = 3 segundos
+                
+                
+            } catch (error) {
+                console.error("Error al guardar responsable:", error);
+                Swal.fire('Error al guardar responsable','','error');
+            }
+        },
+        async updateResp(){
+            let me=this;
+            if(this.ci.trim()=='' || this.nomresp.trim()=='' || this.cargo.trim()=='' || this.oficina.trim()=='' || this.idciudad==0){
+                Swal.fire('Complete los campos','','warning');
+                return;
+            }
+            this.btnnew=2;
+            this.listarOficinas(this.idunidad);
+            this.oficinaSeleccionada=this.arrayOficina.find(ofi => ofi.nomofic == this.oficina) || null;
+            try {
+                const response = await axios.put('/responsable/actualizar', {
+                    id: me.responsableSeleccionado.id,
+                    ci: me.ci,
+                    nomresp: me.nomresp.toUpperCase(),
+                    cargo: me.cargo.toUpperCase(),
+                    codofic: me.oficinaSeleccionada.codofic,
+                    cod_exp: me.idciudad
+                });
+                Swal.fire(response.data.message,'','success');
+                me.btnnew=0;
+                me.buscarResponsables(response.data.id);
+            } catch (error) {
+                console.error("Error al actualizar responsable:", error);
+                Swal.fire('Error al actualizar responsable','','error');
+            }
+        },
+     async listarOficinas(unidad,id_ofic){
+            let me=this;
+            try {
+                const response = await axios.get('/oficinas/listarrap?unidad='+unidad);
+                me.arrayOficina = response.data.oficinas;
+                if(id_ofic){
+                    me.oficinaSeleccionada=me.arrayOficina.find(ofi => ofi.id == id_ofic );
+                }
+            } catch (error) {
+                console.error("Error al cargar oficinas:", error);
+            }
+        },
+        newoficina(){
+            this.newofic=1;
+            this.oficina='';
+        },
+        async saveoficina(){
+            let me = this;
+            if(me.oficina==null || me.oficina==''){
+                Swal.fire('Ingrese una Oficina','','error');
+                return;
+            }  
+            try {
+            const response = await axios.post('/oficinas/registrar',{
+                'idunidad':me.idunidad,
+                'nomofic':me.oficina.toUpperCase(),
+            });
+            me.listarOficinas(me.idunidad,response.data.idoficina);
+            Swal.fire(response.data.message,'','success');
+            me.newofic=0;
+            } catch (error) {
+                Swal.fire('no se pudo guardar Oficina','','error');
+            }
+        },  
+        editoficina(){
+            this.newofic=2;
+        },
+        canceloficina(){
+            this.newofic=0
+        },
   cambiarPaginaArticulo(page,buscar,criterio2){
       let me = this;
       //Actualiza la página actual
@@ -652,10 +750,11 @@ methods: {
           axios.get(url).then( (response) =>{
           var respuesta= response.data;
           me.arrayUnidad = respuesta.unidad;
-          me.unidad = respuesta.descripcion;
-          me.idunidad = respuesta.idunidad;
           me.idrol = respuesta.idrol;
-          me.titulo = respuesta.titulo;
+        if(me.idrol!=1){
+            me.titulo = respuesta.titulo;
+            me.buscarResponsables(me.unidad);
+        }
       })
       .catch( (error)=> {
           console.log(error);
@@ -664,7 +763,7 @@ methods: {
 },
 mounted() {
   this.listarUnidad();
-  
+  this.buscarResponsables();
 }
 }
 </script>

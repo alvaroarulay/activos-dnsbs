@@ -28,7 +28,7 @@ use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
 
-class Actualxlsexport implements FromCollection, WithHeadings, WithStyles, WithEvents, WithDrawings, WithCustomStartCell, WithColumnFormatting
+class Actualxlsexport implements FromCollection, WithHeadings, WithStyles, WithEvents, WithDrawings, WithCustomStartCell
 {
     /**
     * @return \Illuminate\Support\Collection
@@ -62,11 +62,11 @@ class Actualxlsexport implements FromCollection, WithHeadings, WithStyles, WithE
             7 =>  [
                 'font' => [
                     'bold' => true,
-                    'color' => ['argb' => Color::COLOR_BLACK], // Color de fuente
+                    'color' => ['argb' => Color::COLOR_WHITE], // Color de fuente
                 ],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['argb' => 'BDD6EE'], // Color de fondo (azul institucional)
+                    'startColor' => ['argb' => '214219'], // Color de fondo (azul institucional)
                 ],
             ],
  
@@ -133,12 +133,6 @@ class Actualxlsexport implements FromCollection, WithHeadings, WithStyles, WithE
             'NRO','CÓDIGO','DESCRIPCIÓN DEL BIEN','COSTO HISTORICO','FECHA HISTORICO','ESTADO','VIDA UTIL CONSUMIDA (EN AÑOS)','GRUPO CONTABLE','AUXILIAR','OFICINA','RESPONSABLE','CARGO','CARNET'
         ];
     }
-    public function columnFormats(): array
-    {
-        return [
-            'D' => '#,##0.00', // Costo histórico
-        ];
-    }
     public function registerEvents(): array
     {
        return [
@@ -181,9 +175,9 @@ class Actualxlsexport implements FromCollection, WithHeadings, WithStyles, WithE
                 $sheet->getColumnDimension('M')->setWidth(15);
                 $rowCount = $sheet->getHighestRow();
                  // Fórmula para sumar la columna de costo histórico (columna O = 15)
-                $sheet->setCellValue('D'.($rowCount+1), '=SUM(D8:D'.$rowCount.')');
+                $sheet->setCellValue('C'.($rowCount+1), '=ROWS(D8:D'.$rowCount.')');
                 // Etiqueta "Totales"
-                $sheet->setCellValue('A'.($rowCount+1), 'TOTALES');
+                $sheet->setCellValue('B'.($rowCount+1), 'CANTIDAD');
 
 
                 $sheet->getStyle('A7:M'.($rowCount+1))->applyFromArray([
@@ -200,13 +194,6 @@ class Actualxlsexport implements FromCollection, WithHeadings, WithStyles, WithE
                         'bold' => true,
                     ],
                 ]);
-                foreach (['D','G'] as $col) {
-                    $sheet->getStyle($col.($rowCount+1))
-                        ->getNumberFormat()
-                        ->setFormatCode('#,##0.00');
-                }
-
-
                }, 
         ];
     }

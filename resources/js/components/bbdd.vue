@@ -38,18 +38,20 @@
                     </div>
                     <div class="card-footer">
                         <div class="row">
-                            <div class="mb-3 col-md-3 col-12 form-group">
-                                <button class="btn btn-warning form-control btnagregar" type="button" @click="actualizar()"><i class="bi bi-arrow-clockwise"></i> Actualizar</button>
-                            </div>
-                            <div class="mb-3 col-md-3 col-12 form-group">
-                                <button class="btn btn-success form-control" @click="viafzip()" ><i class="bi bi-box-arrow-down"></i>Descargar</button>
-                            </div>
-                            <div class="mb-3 col-md-3 col-12 form-group">
-                                <button type="submit" class="btn btn-success form-control" :disabled="cargando"><i class="bi bi-box-arrow-in-down"></i>Subir ZIP</button>
-                            </div>
-                            <div class="mb-3 col-md-3 col-12 form-group">
-                                <button type="button" class="btn btn-info form-control" @click="procesarZip" :disabled="procesando"><i class="bi bi-hourglass"></i>Procesar</button>
-                            </div>
+                          <div class="mb-3 col-md-6 col-12 form-group">
+                            <button class="btn btn-warning form-control" type="button" @click="actualizar()"><i class="bi bi-arrow-clockwise"></i> Actualizar</button>
+                          </div>
+                           <div class="mb-3 col-md-6 col-12 form-group">
+                              <button class="btn btn-success form-control" @click="viafzip()" ><i class="bi bi-box-arrow-down"></i>Descargar</button>
+                          </div>
+                        </div>
+                        <div class="row">
+                            <div class="mb-3 col-md-6 col-12 form-group">
+                            <button type="submit" class="btn btn-success form-control" :disabled="cargando"><i class="bi bi-box-arrow-in-down"></i>Subir ZIP</button>
+                          </div>
+                           <div class="mb-3 col-md-6 col-12 form-group">
+                            <button type="button" class="btn btn-info form-control" @click="procesarZip" :disabled="procesando"><i class="bi bi-hourglass"></i>Procesar</button>
+                          </div>
                         </div>
                     </div>
                     </form>

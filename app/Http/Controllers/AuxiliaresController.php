@@ -100,4 +100,20 @@ class AuxiliaresController extends Controller
         $auxiliares=$query->groupby('auxiliar.codaux','auxiliar.id')->get();
         return response()->json(['auxiliares'=>$auxiliares]);
     }
+     public function listarxbajas(Request $request){
+        $unidad = $request->unidad;
+        $codcont = $request->grupo;
+        $query = Auxiliares::join('bajas', function ($join) {
+                    $join->on('bajas.codcont', '=', 'auxiliar.codcont');
+                    $join->on('bajas.codaux', '=', 'auxiliar.codaux');
+                    $join->on('bajas.unidad', '=', 'auxiliar.unidad');
+                })->select('auxiliar.*')
+                ->where('auxiliar.codcont','=',$codcont)->where('auxiliar.unidad','=',$unidad);
+        if($request->idoficina!=0){
+            $codofic = Oficinas::find($request->idoficina);
+            $query=$query->where('bajas.codofic','=',$codofic->codofic);
+        }
+        $auxiliares=$query->groupby('auxiliar.codaux','auxiliar.id')->get();
+        return response()->json(['auxiliares'=>$auxiliares]);
+    }
 }

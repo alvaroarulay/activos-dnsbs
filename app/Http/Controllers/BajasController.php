@@ -9,91 +9,46 @@ use App\Models\Bajas;
 
 class BajasController extends Controller
 {
-    public function index(Request $request)
+    public function repBajas(Request $request)
     {   
-           if (\Auth::check()) {
-            $buscar = $request->buscar;
-            $criterio = $request->criterio;
-            $total = Bajas::count('id');
-            if ($buscar==''){
-            $bajas = Bajas::join('codcont','bajas.codcont','=','codcont.codcont')
-            ->join('auxiliar',function ($join) {
-                $join->on('bajas.codaux', '=', 'auxiliar.codaux');
-                    $join->on('bajas.unidad', '=', 'auxiliar.unidad');
-                    $join->on('bajas.codcont', '=', 'auxiliar.codcont');
-            })
-            ->join('oficina',function ($join) {
-                $join->on('bajas.codofic', '=', 'oficina.codofic');
-                    $join->on('bajas.unidad', '=', 'oficina.unidad');
-            })
-            ->join('resp',function ($join) {
-                $join->on('bajas.codresp', '=', 'resp.codresp');
-                    $join->on('bajas.codofic', '=', 'resp.codofic');
-                    $join->on('bajas.unidad', '=', 'resp.unidad');
-            })
-            ->select('bajas.id','bajas.unidad','bajas.codigo','codcont.nombre',
-            'auxiliar.nomaux','bajas.vidautil','oficina.nomofic','resp.nomresp',
-            'bajas.descrip','bajas.motivo','bajas.resolucion',
-            'bajas.dia','bajas.mes','bajas.año',
-            'bajas.d_baja','bajas.m_baja','bajas.a_baja','bajas.costo')
-            ->distinct('bajas.id')->paginate(5);
-            }
-            else{
-                $bajas = Bajas::join('codcont','bajas.codcont','=','codcont.codcont')
-                ->join('auxiliar',function ($join) {
-                    $join->on('bajas.codaux', '=', 'auxiliar.codaux');
-                        $join->on('bajas.unidad', '=', 'auxiliar.unidad');
-                        $join->on('bajas.codcont', '=', 'auxiliar.codcont');
-                })
-                ->join('oficina',function ($join) {
-                    $join->on('bajas.codofic', '=', 'oficina.codofic');
-                        $join->on('bajas.unidad', '=', 'oficina.unidad');
-                })
-                ->join('resp',function ($join) {
-                    $join->on('bajas.codresp', '=', 'resp.codresp');
-                        $join->on('bajas.codofic', '=', 'resp.codofic');
-                        $join->on('bajas.unidad', '=', 'resp.unidad');
-                })
-                ->select('bajas.id','bajas.unidad','bajas.codigo','codcont.nombre',
-                'auxiliar.nomaux','bajas.vidautil','oficina.nomofic','resp.nomresp',
-                'bajas.descrip','bajas.motivo','bajas.resolucion',
-                'bajas.dia','bajas.mes','bajas.año',
-                'bajas.d_baja','bajas.m_baja','bajas.a_baja','bajas.costo')
-                ->where('bajas.'.$criterio, 'like', '%'. $buscar . '%')->paginate(5);           
-            }
-            return [
-            'pagination' => [
-                'total'        => $bajas->total(),
-                'current_page' => $bajas->currentPage(),
-                'per_page'     => $bajas->perPage(),
-                'last_page'    => $bajas->lastPage(),
-                'from'         => $bajas->firstItem(),
-                'to'           => $bajas->lastItem(),
-            ],
-            'bajas'=>$bajas,
-            'total'=>$total
-            ];
-        } else {
-            $bajas = 0;
-            return ['bajas'=>$bajas, 'pagination'=>0];
-        }
-        
-    }
-    public function auxiliar(Request $request){
-        $codcont = $request->codcont;
-        $codaux = $request->codaux;
-        $buscar = $request->buscar;
-        $criterio = $request->criterio;
-        if($buscar==''){
-            $bajas = Bajas::select('id','codigo','descrip')
-            ->where('codcont','=',$codcont)->where('codaux','=',$codaux)->get();
-            return response()->json(['bajas'=>$bajas,'totalbajas'=>$bajas->count()]);
+        $idrol = \Auth::user()->idrol;
+        $unidad = $request->unidad;
+        $idgrupo = $request->idgrupo;
+        $idaux = $request->idaux;
+        $idoficina = $request->idoficina;
+        $query = Bajas::join('oficina', function ($join) {
+                                    $join->on('bajas.unidad', '=', 'oficina.unidad');
+                                    $join->on('bajas.codofic', '=', 'oficina.codofic');
+                                })
+                                ->join('resp', function ($join) {
+                                            $join->on('bajas.unidad', '=', 'resp.unidad');
+                                            $join->on('bajas.codresp', '=', 'resp.codresp');
+                                            $join->on('bajas.codofic', '=', 'resp.codofic');
+                                        })
+                                ->join('codcont','bajas.codcont','=','codcont.codcont')
+                                ->join('auxiliar', function ($join) {
+                                    $join->on('bajas.codaux', '=', 'auxiliar.codaux');
+                                    $join->on('bajas.codcont', '=', 'auxiliar.codcont');
+                                })
+                                ->select('bajas.id','bajas.unidad','bajas.codigo','codcont.nombre',
+                                'auxiliar.nomaux','oficina.nomofic','resp.nomresp',
+                                'bajas.descrip','bajas.motivo',DB::raw("CONCAT(bajas.dia,'/',bajas.mes,'/',bajas.año) as fec_inc"),
+                                DB::raw("CONCAT(bajas.d_baja,'/',bajas.m_baja,'/',bajas.a_baja) as fec_baj"),
+                                'bajas.resolucion');        
+        if($idrol == 1){
+            $bajas = $query->where('bajas.unidad','=',$unidad)->distinct()->get();
         }else{
-            $bajas = Bajas::where('codcont','=',$codcont)
-            ->where('codaux','=',$codaux)
-            ->where('bajas.'.$criterio, 'like', '%'. $buscar . '%')
-            ->get();
-            return response()->json(['bajas'=>$bajas,'totalbajas'=>$bajas->count()]);
+            $bajas = $query->where('bajas.unidad','=',\Auth::user()->unidad)->distinct()->get();  
         }
+        if($request->idoficina!=0){
+            $bajas = $query->where('bajas.codofic','=',$idoficina)->get();
+        }
+        if($idgrupo!=0){
+            $bajas = $query->where('bajas.codcont','=',$idgrupo)->get();
+        }
+        if($idaux!=0 && $idgrupo!=0){
+            $bajas = $query->where('bajas.codcont','=',$idgrupo)->where('bajas.codaux','=',$idaux)->get();
+        }
+        return response()->json(['bajas'=>$bajas]);
     }
 }

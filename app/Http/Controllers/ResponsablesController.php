@@ -8,9 +8,7 @@ use Carbon\Carbon;
 use App\Models\Responsables;
 use App\Models\Unidadadmin;
 use App\Models\Actual;
-use XBase\TableCreator;
-use XBase\TableEditor;
-use XBase\TableReader;
+use App\Models\Oficinas;
 
 class ResponsablesController extends Controller
 {
@@ -245,13 +243,15 @@ class ResponsablesController extends Controller
        // $unidad = $request->unidad;
         $fecha = Carbon::now()->format('Ymd');
         $unidad = Unidadadmin::where('id','=',$request->idunidad)->first();
+        $oficina = Oficinas::find($request->id_ofic);
+        $estado = $request->estado? $request->estado:1;
         try { 
         
-            $codofic = Responsables::where('codofic','=',$request->codofic)->where('unidad','=',$unidad->unidad)->count();
+            $codofic = Responsables::where('codofic','=',$oficina->codofic)->where('unidad','=',$request->unidad)->count();
             $responsable = new Responsables();
             $responsable->entidad='0015';
-            $responsable->unidad=$unidad->unidad;
-            $responsable->codofic = $request->codofic;
+            $responsable->unidad=$request->unidad;
+            $responsable->codofic = $oficina->codofic;
             $responsable->codresp = $codofic + 1;
             $responsable->nomresp = $request->nomresp;
             $responsable->cargo = $request->cargo;
@@ -259,16 +259,16 @@ class ResponsablesController extends Controller
             $responsable->ci = $request->ci;
             $responsable->feult = $fecha;
             $responsable->usuar = \Auth::user()->username;
-            $responsable->cod_exp = $request->expedido;
-            $responsable->api_estado = $request->estado;
-            $responsable->estado = $request->estado;
+            $responsable->cod_exp = $request->cod_exp;
+            $responsable->api_estado = $estado;
+            $responsable->estado = $estado;
             $responsable->custodio = 0;
             $responsable->estadodbf = 1;
             $responsable->save();
 
             $co = Responsables::where('id','=',$responsable->id)->first();
 
-            return response()->json(['message' => 'Datos Guardados Correctamente!!!','codofic'=>$co->codofic,'idunidad'=>$request->idunidad]);   
+            return response()->json(['message' => 'Datos Guardados Correctamente!!!','idresp'=>$responsable->id,'codofic'=>$co->codofic,'idunidad'=>$responsable->unidad]);   
             } catch (Exception $e) {
                 return response()->json(['message' => 'Excepción capturada: '.  $e->getMessage()]);
             }
@@ -281,9 +281,9 @@ class ResponsablesController extends Controller
             $responsable->cargo = $request->cargo;
             $responsable->ci = $request->ci;
             $responsable->cod_exp = $request->cod_exp;
-            $responsable->observ = $request->observ;
-            $responsable->api_estado = $request->estado;
-            $responsable->estado = $request->estado;
+            $responsable->observ = $request->observ?$request->observ:'';
+            $responsable->api_estado = $request->estado?$request->estado:1;
+            $responsable->estado = $request->estado?$request->estado:1;
             $responsable->estadodbf = 1;
             $responsable->save();
         
@@ -395,6 +395,15 @@ class ResponsablesController extends Controller
             $join->on('resp.codofic','=','actual.codofic');
             $join->on('resp.codresp','=','actual.codresp');
         })->select('resp.*')->where('resp.unidad','=',$request->unidad)->where('resp.codofic','=',$request->idoficina)->groupby('resp.id')->get();
+        return response()->json(['responsables'=>$responsables]);
+    }
+    public function buscarrrep(Request $request){
+        $unidad = $request->unidad;
+        $responsables = Responsables::join('oficina',function($join){
+            $join->on('resp.unidad','=','oficina.unidad');
+            $join->on('resp.codofic','=','oficina.codofic');
+        })->select('resp.*','oficina.nomofic','oficina.id as idofic')
+        ->where('resp.api_estado','=',1)->where('resp.unidad','=',$unidad)->get();
         return response()->json(['responsables'=>$responsables]);
     }
 }

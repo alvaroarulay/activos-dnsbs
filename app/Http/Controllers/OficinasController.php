@@ -51,22 +51,20 @@ class OficinasController extends Controller
         return response()->json(Oficinas::where('unidad','=',$unidad)->orderby('nomofic','asc')->get());
     }
     public function store(Request $request){
-        $unidad = Unidadadmin::where('id','=',$request->idunidad)->first();
-        $ofic = Oficinas::where('unidad','=',$unidad->unidad)->count();
+        $ofic = Oficinas::where('unidad','=',$request->idunidad)->count();
         try {
             $oficina = new Oficinas();
             $oficina->entidad = "0015";
-            $oficina->unidad = $unidad->unidad;
-            $oficina->idestablecimiento = $request->idedif;
+            $oficina->unidad = $request->idunidad;
             $oficina->codofic = $ofic + 1;
             $oficina->nomofic = $request->nomofic;
-            $oficina->observ = $request->observ;
-            $oficina->feult = Carbon::now()->format('d/m/y');
+            $oficina->observ = $request->observ?$request->observ:'';
+            $oficina->feult = Carbon::now()->format('Ymd');
             $oficina->usuar = auth()->user()->username;
-            $oficina->api_estado = $request->estado;
+            $oficina->api_estado = $request->estado?$request->estado:1;
             $oficina->estadodbf = 1;
             $oficina->save();
-            return response()->json(['message' => 'Datos guardados correctamente!!!','idedif'=>$oficina->idestablecimiento,'codofic'=>$oficina->codofic]);
+            return response()->json(['message' => 'Datos guardados correctamente!!!','idoficina'=>$oficina->id]);
         } catch (Exception $e) {
             return response()->json(['message' => 'Excepción capturada: '+  $e->getMessage()]);
         }
@@ -191,6 +189,19 @@ class OficinasController extends Controller
                     $join->on('asignacion.unidad', '=', 'oficina.unidad');
                     $join->on('asignacion.codofic', '=', 'oficina.codofic');
                 })->select('oficina.*')->where('oficina.unidad','=',$unidad)->groupby('oficina.id')->orderby('oficina.nomofic','asc')->get();
+        return ['oficinas' => $oficinas];
+    }
+     public function listarxbajas(Request $request){
+        $unidad = $request->unidad;
+        $oficinas = Oficinas::join('bajas', function ($join) {
+                    $join->on('bajas.unidad', '=', 'oficina.unidad');
+                    $join->on('bajas.codofic', '=', 'oficina.codofic');
+                })->select('oficina.*')->where('oficina.unidad','=',$unidad)->groupby('oficina.id')->orderby('oficina.nomofic','asc')->get();
+        return ['oficinas' => $oficinas];
+    }
+    public function listarrap (Request $request){
+        $unidad = $request->unidad;
+        $oficinas = Oficinas::where('oficina.unidad','=',$unidad)->groupby('oficina.id')->orderby('oficina.nomofic','asc')->get();
         return ['oficinas' => $oficinas];
     }
 }

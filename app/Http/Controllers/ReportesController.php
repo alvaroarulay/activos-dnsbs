@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\DB;
 use App\Models\Actual;
+use App\Models\Bajas;
 use App\Models\CodigoContable;
 use App\Models\Auxiliares;
 use App\Models\Oficinas;
@@ -20,6 +21,7 @@ use App\Models\actaDevolucion;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\Actualxlsexport;
+use App\Exports\Bajasxlsexport;
 use App\Exports\Asigdevxlsexport;
 use App\Exports\Asigxlsexport;
 use Jenssegers\Date\Date;
@@ -225,5 +227,73 @@ class ReportesController extends Controller
         $fechaini = $request->fechaini;
         $fechafin = $request->fechafin;
         return Excel::download(new Asigxlsexport($unidad,$idoficina,$idresp,$fechaini,$fechafin), 'transferencias'.$fecha.'.xlsx');
+    }
+      public function bajaspdf(Request $request){
+        $idrol = \Auth::user()->idrol;
+        $unidad = $request->unidad;
+        $grupos_contables = CodigoContable::all();
+        $idoficina = $request->idoficina;
+        $idgrupo = $request->idgrupo;
+        $idaux = $request->idaux;
+        $fecha = Date::now();
+        $actuales = Actual::all();
+        $unidad1=Unidadadmin::where('unidad','=',$unidad)->first();
+        $titulo='BAJAS DE LA '.$unidad1->descrip;
+        $fechaTitulo ='Al '.$fecha->format('l\\, j \\de F \\de Y');
+        $fechDerecha = Date::now()->format('d/M/Y');
+        $query = Bajas::join('oficina', function ($join) {
+                                    $join->on('bajas.unidad', '=', 'oficina.unidad');
+                                    $join->on('bajas.codofic', '=', 'oficina.codofic');
+                                })
+                                ->join('resp', function ($join) {
+                                            $join->on('bajas.unidad', '=', 'resp.unidad');
+                                            $join->on('bajas.codresp', '=', 'resp.codresp');
+                                            $join->on('bajas.codofic', '=', 'resp.codofic');
+                                        })
+                                ->join('codcont','bajas.codcont','=','codcont.codcont')
+                                ->join('auxiliar', function ($join) {
+                                    $join->on('bajas.codaux', '=', 'auxiliar.codaux');
+                                    $join->on('bajas.codcont', '=', 'auxiliar.codcont');
+                                })
+                                ->select('bajas.id','bajas.unidad','bajas.codigo','codcont.nombre as grupo',
+                                'codcont.id as grupo_id','auxiliar.nomaux','oficina.nomofic','resp.nomresp',
+                                'bajas.descrip','bajas.motivo',DB::raw("CONCAT(bajas.dia,'/',bajas.mes,'/',bajas.año) as fec_inc"),
+                                DB::raw("CONCAT(bajas.d_baja,'/',bajas.m_baja,'/',bajas.a_baja) as fec_baj"),
+                                'bajas.resolucion');        
+        if($idrol == 1){
+            $bajas = $query->where('bajas.unidad','=',$unidad)->distinct()->get();
+        }else{
+            $bajas = $query->where('bajas.unidad','=',\Auth::user()->unidad)->distinct()->get();  
+        }
+        if($request->idoficina!=0){
+            $bajas = $query->where('bajas.codofic','=',$idoficina)->get();
+        }
+        if($idgrupo!=0){
+            $bajas = $query->where('bajas.codcont','=',$idgrupo)->get();
+        }
+        if($idaux!=0 && $idgrupo!=0){
+            $bajas = $query->where('bajas.codcont','=',$idgrupo)->where('bajas.codaux','=',$idaux)->get();
+        }
+        $reporte = $bajas->groupby('grupo_id');
+        $totales = $bajas->groupBy('grupo_id')->map(function ($grupo) {
+                return ['cantidad'=>$grupo->count('grupo_id')];
+        });
+         $pdf=Pdf::loadView('plantillapdf.reportebajas',[
+                'datos'=>$reporte,
+                'grupos_contables'=>$grupos_contables,
+                'fechaderecha'=>$fechDerecha,
+                'fechatitulo'=>$fechaTitulo,
+                'totales'=>$totales,
+                'titulo'=>$titulo]);
+            $pdf->set_paper('letter', 'portrait');
+            return $pdf->stream();
+
+    }
+    public function bajasxls(Request $request){
+        $unidad = $request->unidad;
+        $idoficina = $request->idoficina;
+        $idgrupo = $request->idgrupo;
+        $idaux = $request->idaux;
+        return Excel::download(new Bajasxlsexport($unidad,$idoficina,$idgrupo,$idaux), 'bajas.xlsx');
     }
 }

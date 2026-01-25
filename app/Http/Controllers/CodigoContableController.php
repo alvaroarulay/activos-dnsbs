@@ -70,4 +70,17 @@ class CodigoContableController extends Controller
              return response()->json(['message' => 'Excepción capturada: '+  $e->getMessage()]);
          }
     }
+    public function codcontxbajas(Request $request)
+    {
+        $unidad=$request->unidad;
+        $idoficina=$request->idoficina;
+        $query = CodigoContable::join('bajas','bajas.codcont','=','codcont.id')->select('codcont.*')
+                ->where('bajas.unidad','=',$unidad);
+        if($idoficina!=0){
+            $codofic=Oficinas::find($idoficina);
+            $query = $query->where('bajas.codofic','=',$codofic->codofic);
+        }
+        $codigos=$query->groupby('codcont.id')->distinct()->orderBy('codcont.id','asc')->get();
+        return [ 'codigos' => $codigos];
+    }
 }

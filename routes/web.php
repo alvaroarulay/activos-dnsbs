@@ -45,7 +45,9 @@ Route::group(['namespace' => 'App\Http\Controllers'], function()
 
         Route::get('/oficinas', 'OficinasController@index')->name('oficinas');
         Route::get('/oficinas/listarxunidad', 'OficinasController@listarxunidad');
-        Route::get('/oficinas/listarxasignacion', 'OficinasController@listarxasignacion');
+        Route::get('/oficinas/listarxunidad', 'OficinasController@listarxunidad');
+        Route::get('/oficinas/listarrap', 'OficinasController@listarrap');
+        Route::get('/oficinas/listarxbajas', 'OficinasController@listarxbajas');
         Route::get('/oficinas/activos/{unidad}','OficinasController@oficinasactivos');
         Route::get('/oficina', 'OficinasController@oficinas');
         Route::post('/oficinas/registrar', 'OficinasController@store');
@@ -75,6 +77,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function()
 
         Route::get('/bajas', 'BajasController@index')->name('bajas');
         Route::get('/bajas/auxiliar', 'BajasController@auxiliar');
+        Route::get('/bajas/repbajas','BajasController@repBajas');
 
         Route::post('/image/crear', 'ImageController@create')->name('image.crear');
         Route::get('/image/ver/{id}', 'ImageController@show')->name('image.ver');
@@ -85,7 +88,10 @@ Route::group(['namespace' => 'App\Http\Controllers'], function()
 
         Route::get('/responsable', 'ResponsablesController@index');
         Route::post('/responsable/registrar', 'ResponsablesController@store');
+        Route::put('/responsable/actualizar','ResponsablesController@update');
         Route::get('/responsable/buscarResponsable', 'ResponsablesController@buscarResponsable');
+        Route::get('/responsable/buscarresp', 'ResponsablesController@buscarrrep');
+        
         Route::get('/responsable/buscar', 'ResponsablesController@buscarRespActivo');
         Route::put('/responsable/actualizar', 'ResponsablesController@update');
         Route::put('/responsable/eliminar', 'ResponsablesController@delete');
@@ -97,6 +103,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function()
 
         Route::get('/contable', 'CodigoContableController@index');
         Route::get('/contable/grupos', 'CodigoContableController@grupos');
+        Route::get('/contable/bajas', 'CodigoContableController@codcontxbajas');
         Route::put('/contable/actualizar', 'CodigoContableController@update');
 
         Route::get('/auxiliar', 'AuxiliaresController@index');
@@ -104,6 +111,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function()
         Route::put('/auxiliar/update', 'AuxiliaresController@update');
         Route::post('/auxiliar/registrar', 'AuxiliaresController@store');
         Route::get('/auxiliares/listarxunixgrup','AuxiliaresController@listarxunixgrup');
+        Route::get('/auxiliares/listarxbajas','AuxiliaresController@listarxbajas');
 
         Route::get('/rol', 'RolesController@index');
         Route::get('/rol/selectRol', 'RolesController@selectRol');
@@ -154,6 +162,8 @@ Route::group(['namespace' => 'App\Http\Controllers'], function()
         Route::get('/reportes/repasigdevxls','ReportesController@asigdevxls');
         Route::get('/reportes/repasigpdf','ReportesController@asigpdf');
         Route::get('/reportes/repasigxls','ReportesController@asigxls');
+        Route::get('/reportes/repbajaspdf','ReportesController@bajaspdf');
+        Route::get('/reportes/repbajasxls','ReportesController@bajasxls');
 
         });
     });
